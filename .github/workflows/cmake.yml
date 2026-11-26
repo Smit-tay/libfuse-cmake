@@ -53,7 +53,7 @@ jobs:
         with:
           python-version: '3.x'
       # --full also pip-installs requirements.txt, which brings cmake
-      - run: ./.github/workflows/install-ubuntu-dependencies.sh --full
+      - run: ./scripts/install-ubuntu-dependencies.sh --full
       - run: test/ci/prepare-runner.sh "$WORK_DIR"
 
       - name: Configure
@@ -121,7 +121,7 @@ jobs:
       - uses: actions/setup-python@5fda3b95a4ea91299a34e894583c3862153e4b97 # v7.0.0
         with:
           python-version: '3.x'
-      - run: ./.github/workflows/install-ubuntu-dependencies.sh --full
+      - run: ./scripts/install-ubuntu-dependencies.sh --full
       - run: test/ci/prepare-runner.sh parity
       - run: >
           cmake/check-meson-parity.py --tests-as-root

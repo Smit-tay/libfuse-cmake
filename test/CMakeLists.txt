@@ -32,7 +32,8 @@ endforeach()
 # meson: dependencies: [ libfuse_dep ] (and thread_dep, which fuse3 carries)
 foreach(prog release_unlink_race passthrough-hl test_want_conversion
              test_signals test_teardown_watchdog test_deferred_reply_teardown
-             test_abi test_secctx_splice test_stream test_loop_config)
+             test_abi test_buf_eintr test_secctx_splice test_stream
+             test_loop_config)
     add_executable(${prog} ${prog}.c)
     target_include_directories(${prog} PRIVATE ${INCLUDE_DIRS})
     target_link_libraries(${prog} PRIVATE fuse3)

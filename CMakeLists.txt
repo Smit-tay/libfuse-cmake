@@ -349,11 +349,17 @@ int main(void) {
     return ret + sqe.uring_cmd_flags;
 }
 ]=] LIBURING_SQE128_CMD_FIXED)
-        unset(CMAKE_REQUIRED_LIBRARIES)
         if(LIBURING_SQE128_CMD_FIXED)
             set(HAVE_URING TRUE)
             fuse_cfg_set_bool(private HAVE_URING TRUE)
+            # meson: cc.has_function('io_uring_set_iowait',
+            #                        prefix: '#include <liburing.h>', ...)
+            check_symbol_exists(io_uring_set_iowait liburing.h
+                                HAVE_IO_URING_SET_IOWAIT)
+            fuse_cfg_set_bool(private HAVE_IO_URING_SET_IOWAIT
+                              HAVE_IO_URING_SET_IOWAIT)
         endif()
+        unset(CMAKE_REQUIRED_LIBRARIES)
     endif()
 endif()
 
@@ -532,8 +538,10 @@ fuse_cfg_write(private "${PROJECT_BINARY_DIR}/fuse_config.h")
 # Write the test results, installed with the package, symbols need to be
 # properly prefixed to avoid symbol (define) conflicts
 fuse_cfg_write(public "${PROJECT_BINARY_DIR}/libfuse_config.h")
+# meson: install_data(libfuse_config_h, install_tag: 'headers')
 install(FILES "${PROJECT_BINARY_DIR}/libfuse_config.h"
-        DESTINATION "${CMAKE_INSTALL_INCLUDEDIR}/fuse3")
+        DESTINATION "${CMAKE_INSTALL_INCLUDEDIR}/fuse3"
+        COMPONENT headers)
 
 # '.' will refer to current build directory, which contains config.h
 set(INCLUDE_DIRS "${PROJECT_SOURCE_DIR}/include"
