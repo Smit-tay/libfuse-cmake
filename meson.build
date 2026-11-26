@@ -262,6 +262,10 @@ if get_option('enable-io-uring') and liburing.found()
               name: 'liburing linking, SQE128 and fixed uring_cmd support',
               dependencies: [liburing])
       private_cfg.set('HAVE_URING', true)
+      private_cfg.set('HAVE_IO_URING_SET_IOWAIT',
+          cc.has_function('io_uring_set_iowait',
+                          prefix: '#include <liburing.h>',
+                          dependencies: [liburing]))
    endif
 endif
 
@@ -438,9 +442,12 @@ configure_file(output: 'fuse_config.h', configuration : private_cfg)
 # Write the test results, installed with the package,
 # symbols need to be properly prefixed to avoid
 # symbol (define) conflicts
-configure_file(output: 'libfuse_config.h',
-               configuration : public_cfg,
-               install: true, install_dir: join_paths(get_option('includedir'), 'fuse3'))
+libfuse_config_h = configure_file(output: 'libfuse_config.h',
+                                  configuration : public_cfg,
+                                  install: true, install_dir: join_paths(get_option('includedir'), 'fuse3'))
+install_data(libfuse_config_h,
+             install_dir: join_paths(get_option('includedir'), 'fuse3'),
+             install_tag: 'headers')
 
 # '.' will refer to current build directory, which contains config.h
 include_dirs = include_directories('include', 'lib', '.')

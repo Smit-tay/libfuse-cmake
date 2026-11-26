@@ -1,6 +1,10 @@
 Unreleased Changes
 ==================
 
+* FUSE over io_uring: a queue thread waiting for requests is no longer
+  accounted as iowait (Linux 6.15 and liburing 2.10 or later), so an idle
+  server no longer shows near 100% iowait.
+
 * ``fuse_session_custom_io()`` is disabled unless libfuse is built with
   ``-Denable-custom-io=true``, and returns ``-ENOTSUP`` otherwise. The
   ``hello_ll_uds`` example is built only with that option, and enabling it
@@ -25,6 +29,15 @@ Unreleased Changes
   library in 3.0 by commit d6217bb2a045 ("Drop -o large_read mount
   option") and from fusermount by 235e9a1f80cb ("fusermout: Remove the
   large read check").
+
+* ``fusermount3 -u``, run by a non-root user, refuses to unmount when the
+  topmost mount at the path is not a FUSE mount owned by that user, for
+  example a tmpfs or bind mount stacked over the user's FUSE mount. Before,
+  it unmounted that mount instead of the user's. On kernels that do not
+  report a mount ID in ``/proc/self/fdinfo`` (before Linux 3.15), or
+  without ``/proc``, it unmounts as before. If ``/proc`` or the mountpoint
+  cannot be read for any other reason, for example because the caller left
+  it too few file descriptors, it refuses.
 
 * ``fuse_session_loop()`` built with FUSE_USE_VERSION 319 or higher calls the
   filesystem from a worker thread, no longer from the thread that entered the

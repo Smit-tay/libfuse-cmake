@@ -159,6 +159,7 @@ struct fuse_session {
 	/* synchronous FUSE_INIT support */
 	enum fuse_sync_init want_sync_init;
 	bool is_sync_init; /* sync FUSE_INIT mount succeeded*/
+	const char *sync_init_off_reason;
 	pthread_t init_thread;
 	int init_error;
 	int init_wakeup_fd;
@@ -290,6 +291,9 @@ void fuse_session_get(struct fuse_session *se);
  * @param se the session
  */
 void fuse_session_put(struct fuse_session *se);
+
+/* Set by fuse_session_exit(): buffer.c then stops retrying EINTR */
+extern atomic_bool fuse_exiting;
 
 /* Mount-related functions */
 void fuse_mount_version(void);
