@@ -181,6 +181,11 @@ To stage the install for packaging, set `DESTDIR`:
 
     $ DESTDIR=/tmp/fuse-stage cmake --install build
 
+To install only the headers (the CMake counterpart of
+`meson install --tags headers`):
+
+    $ cmake --install build --component headers
+
 To install without root, e.g. into your home directory, turn off the
 setuid step and redirect the two files that otherwise go to fixed system
 paths (`/etc/init.d` and the system udev rules directory), exactly as

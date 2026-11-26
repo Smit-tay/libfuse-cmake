@@ -16,11 +16,9 @@ What lives here:
 CI: `.github/workflows/cmake.yml` is the fork's only addition to upstream's
 workflows. It builds with CMake (gcc, clang, gcc `-m32`; unprivileged and as
 root), fails on any warning, runs the test suite, and runs
-`check-meson-parity.py --tests-as-root` for gcc and clang. Every other
-workflow is upstream's and builds with meson. The one change to them:
-`codechecker.yml` runs its gcc and cppcheck jobs on `ubuntu-24.04`, the image
-upstream last passed on, until upstream retunes `codechecker.sh` for Ubuntu
-26.04's newer analyzers; check on each sync whether the pin can go.
+`check-meson-parity.py --tests-as-root` for gcc and clang. Everything else in
+`.github/` is taken from upstream unchanged, and builds with meson; the fork
+never edits upstream's workflows, so a sync just takes them as they are.
 
 Each `CMakeLists.txt` follows its `meson.build` section by section, with the
 meson construct it mirrors named in a comment, so an upstream change to one
@@ -38,9 +36,13 @@ meson construct it mirrors named in a comment, so an upstream change to one
 
        git merge --no-ff upstream/master
 
-   - Code, tests, docs, CI workflows: take upstream's version
+   - Code, tests, docs: take upstream's version
      (`git checkout --theirs <file>`), then re-apply any warning fix of this
      fork that the conflict touched.
+   - CI: take all of `.github/` from upstream, whether it conflicted or not
+     (`git checkout upstream/master -- .github`); this leaves the fork's own
+     `cmake.yml` in place. Then check that `cmake.yml` still matches upstream's
+     helper scripts (paths, options).
    - `README.md`, `requirements.txt`: keep the fork's CMake parts, take the
      rest from upstream.
 
